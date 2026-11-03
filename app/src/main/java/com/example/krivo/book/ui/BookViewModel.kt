@@ -8,24 +8,46 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.krivo.book.BookTrackerApplication
 import com.example.krivo.book.data.BookRepository
+import com.example.krivo.book.data.RefreshResult
 import com.example.krivo.book.model.Book
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class BookViewModel(
     private val repository: BookRepository
 ) : ViewModel() {
-    val uiState: StateFlow<BookListUiState> = repository
-        .observeBooks()
-        .map { BookListUiState(it) }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = BookListUiState()
+    private val _refreshState = MutableStateFlow(RefreshState())
+
+    val uiState: StateFlow<BookListUiState> = combine(
+        repository.observeBooks(),
+        _refreshState
+    ) { books, refresh ->
+        BookListUiState(
+            books = books,
+            isLoading = refresh.isLoading,
+            errorMessage = refresh.errorMessage
         )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = BookListUiState()
+    )
+
+    fun refreshBooks() {
+        viewModelScope.launch {
+            _refreshState.update { it.copy(isLoading = true, errorMessage = null) }
+            val result = repository.refreshBooks()
+            if (result is RefreshResult.Error) {
+                _refreshState.update { it.copy(errorMessage = result.message) }
+            }
+            _refreshState.update { it.copy(isLoading = false) }
+        }
+    }
 
     fun addBook(
         title: String,
@@ -69,3 +91,8 @@ class BookViewModel(
         }
     }
 }
+
+private data class RefreshState(
+    val isLoading: Boolean = false,
+    val errorMessage: String? = null
+)

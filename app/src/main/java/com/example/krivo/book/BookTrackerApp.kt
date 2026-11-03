@@ -29,6 +29,9 @@ fun BookTrackerApp() {
             entry<BookListRoute> {
                 BookListScreen(
                     books = uiState.books,
+                    isLoading = uiState.isLoading,
+                    errorMessage = uiState.errorMessage,
+                    onRefresh = { bookViewModel.refreshBooks() },
                     onBookClick = { bookId ->
                         backStack.add(BookDetailsRoute(bookId))
                     },
