@@ -41,11 +41,14 @@ class BookViewModel(
     fun refreshBooks() {
         viewModelScope.launch {
             _refreshState.update { it.copy(isLoading = true, errorMessage = null) }
-            val result = repository.refreshBooks()
-            if (result is RefreshResult.Error) {
-                _refreshState.update { it.copy(errorMessage = result.message) }
+            try {
+                val result = repository.refreshBooks()
+                if (result is RefreshResult.Error) {
+                    _refreshState.update { it.copy(errorMessage = result.message) }
+                }
+            } finally {
+                _refreshState.update { it.copy(isLoading = false) }
             }
-            _refreshState.update { it.copy(isLoading = false) }
         }
     }
 
