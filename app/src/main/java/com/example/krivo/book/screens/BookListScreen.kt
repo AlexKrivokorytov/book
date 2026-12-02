@@ -23,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.krivo.book.R
 import com.example.krivo.book.model.Book
+import com.example.krivo.book.ui.components.BackgroundWorkDemo
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -37,12 +38,7 @@ fun BookListScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.books_title)) },
-                actions = {
-                    IconButton(onClick = onRefresh, enabled = !isLoading) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Refresh")
-                    }
-                }
+                title = { Text(stringResource(R.string.books_title)) }
             )
         },
         floatingActionButton = {
@@ -52,6 +48,20 @@ fun BookListScreen(
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
+            BackgroundWorkDemo(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+
+            IconButton(
+                onClick = onRefresh,
+                enabled = !isLoading,
+                modifier = Modifier.padding(start = 16.dp)
+            ) {
+                Icon(Icons.Default.Refresh, contentDescription = "Refresh")
+            }
+
             if (errorMessage != null) {
                 Text(
                     text = errorMessage,

@@ -1,0 +1,9 @@
+<resources>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="schedule_work">Schedule work</string>
+    <string name="cancel_work">Cancel work</string>
+    <string name="background_work_channel">Background work</string>
+    <string name="background_work_channel_description">Background work results</string>
+    <string name="background_work_complete">Background work complete</string>
+    <string name="background_work_notification_text">WorkManager finished the task</string>
+</resources>
