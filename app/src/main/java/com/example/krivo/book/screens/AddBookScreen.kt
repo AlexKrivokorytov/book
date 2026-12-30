@@ -7,16 +7,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.example.krivo.book.model.Book
 
 @Composable
 fun AddBookScreen(
-    onSave: (String, String, String?, Boolean) -> Unit,
-    onCancel: () -> Unit
+    onSave: (Book) -> Unit,
+    onCancel: () -> Unit,
+    book: Book? = null
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var author by rememberSaveable { mutableStateOf("") }
-    var description by rememberSaveable { mutableStateOf("") }
-    var isRead by rememberSaveable { mutableStateOf(false) }
+    var title by rememberSaveable { mutableStateOf(book?.title.orEmpty()) }
+    var author by rememberSaveable { mutableStateOf(book?.author.orEmpty()) }
+    var description by rememberSaveable { mutableStateOf(book?.description.orEmpty()) }
+    var isRead by rememberSaveable { mutableStateOf(book?.isRead ?: false) }
 
     AddBookForm(
         modifier = Modifier.fillMaxSize(),
@@ -36,10 +38,14 @@ fun AddBookScreen(
         },
         onSave = {
             onSave(
-                title.trim(),
-                author.trim(),
-                description.trim().takeIf { it.isNotEmpty() },
-                isRead
+                Book(
+                    // Id 0 marks a book that is not in the catalogue yet.
+                    id = book?.id ?: 0,
+                    title = title.trim(),
+                    author = author.trim(),
+                    description = description.trim().takeIf { it.isNotEmpty() },
+                    isRead = isRead
+                )
             )
         },
         onCancel = onCancel

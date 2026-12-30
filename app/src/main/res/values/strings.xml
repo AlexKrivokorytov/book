@@ -17,4 +17,7 @@
     <string name="mark_read">Mark as read</string>
     <string name="mark_unread">Mark as unread</string>
     <string name="clear_form">Clear form</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="delete_question">Delete this book?</string>
 </resources>

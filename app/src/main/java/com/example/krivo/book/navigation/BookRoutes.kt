@@ -13,3 +13,8 @@ data object AddBookRoute : NavKey
 data class BookDetailsRoute(
     val bookId: Int
 ) : NavKey
+
+@Serializable
+data class EditBookRoute(
+    val bookId: Int
+) : NavKey
